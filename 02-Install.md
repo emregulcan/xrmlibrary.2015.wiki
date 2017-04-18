@@ -1,4 +1,6 @@
-You can download **xrmlibrary** to your .NET projects;
+# Install XrmLibrary to your project
+
+You can download **XrmLibrary** to your .NET projects;
 * via **NuGet**
 * or clone / download master branch from project page
 
