@@ -211,3 +211,59 @@ or you can prepare an ID list List<Guid> and pass it to parameters
 ### Retrieve privileges
 `helper.GetPrivileges(Guid.Parse("Team Id"));`
 
+
+
+## Queue / QueueItem Methods
+Before use methods below you should init **[QueueHelper](https://github.com/emregulcan/xrmlibrary.2015/blob/master/XrmLibrary.EntityHelpers/BusinessManagement/QueueHelper.cs)** or **[QueueItemHelper](https://github.com/emregulcan/xrmlibrary.2015/blob/master/XrmLibrary.EntityHelpers/BusinessManagement/QueueItemHelper.cs)** 
+
+`QueueHelper helper = new QueueHelper(_organizationService);`
+
+`QueueItemHelper itemhelper = new QueueItemHelper(_organizationService);`
+
+
+### Add principal (systemuser or team) to queue
+`helper.AddPrincipalToQueue(Guid.Parse("Queue Id"), PrincipalType.SystemUser, Guid.Parse("Sustemuser Id"));`
+
+
+### Get queue information by systemuser Id
+`helper.GetBySystemUserId(Guid.Parse("Sustemuser Id"));`
+
+
+### Add item to queue
+`itemhelper.AddToQueue("record logical name", Guid.Parse("Record Id"), Guid.Parse("Queue Id"));`
+
+
+### Pick item from queue
+`itemhelper.PickFromQueue(Guid.Parse("Queue Id"), Guid.Parse("Sustemuser Id"));`
+
+
+### Move to other queue
+`itemhelper.MoveToQueue("record logical name", Guid.Parse("Record Id"), Guid.Parse("Source Queue Id"), Guid.Parse("Destination Queue Id"));`
+
+
+### Release item
+`itemhelper.Release(Guid.Parse("Queue item Id"));`
+
+
+### Remove queue
+`itemhelper.Remove(Guid.Parse("Queue Id"));`
+
+
+
+## Timezone Methods
+Before use methods below you should init **[TimezoneHelper](https://github.com/emregulcan/xrmlibrary.2015/blob/master/XrmLibrary.EntityHelpers/BusinessManagement/TimezoneHelper.cs)** 
+
+`TimezoneHelper helper = new TimezoneHelper(_organizationService);`
+
+
+### Retrieve all timezone data (with specified [locale Id](https://github.com/emregulcan/xrmlibrary.2015/blob/master/XrmLibrary.EntityHelpers/BusinessManagement/TimezoneHelper.cs#L28-L166))
+`helper.GetAllTimezoneData(TimezoneHelper.LocaleId.Turkish_Turkey);`
+
+
+### Convert UTC time to locale (by systemuser settings or specified [timezone code](https://github.com/emregulcan/xrmlibrary.2015/blob/master/XrmLibrary.EntityHelpers/BusinessManagement/TimezoneHelper.cs#L183-L319))
+
+`helper.GetLocalTimeFromUTCTime(DateTime.UtcNow);`
+
+`helper.GetLocalTimeFromUTCTime(DateTime.UtcNow, Guid.Parse("Systemuser Id"));`
+
+`helper.GetLocalTimeFromUTCTime(DateTime.UtcNow, (int)TimezoneHelper.TimezoneCode.S_04H_PACIFIC_SA_STANDARD_TIME_Santiago);`
