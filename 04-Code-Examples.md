@@ -36,8 +36,10 @@ or you can prepare an ID list `List<Guid>` and pass it to parameters
 
 
 ### Retrieve (get) records 
-`QueryExpression query = new QueryExpression();`
-`helper.Get(query);`
+```
+QueryExpression query = new QueryExpression();
+helper.Get(query);
+```
 
 `helper.Get("fetchxml");`
 
@@ -260,10 +262,116 @@ Before use methods below you should init **[TimezoneHelper](https://github.com/e
 `helper.GetAllTimezoneData(TimezoneHelper.LocaleId.Turkish_Turkey);`
 
 
-### Convert UTC time to locale (by systemuser settings or specified [timezone code](https://github.com/emregulcan/xrmlibrary.2015/blob/master/XrmLibrary.EntityHelpers/BusinessManagement/TimezoneHelper.cs#L183-L319))
+### Convert UTC time to localetime (by systemuser settings or specified [timezone code](https://github.com/emregulcan/xrmlibrary.2015/blob/master/XrmLibrary.EntityHelpers/BusinessManagement/TimezoneHelper.cs#L183-L319))
 
 `helper.GetLocalTimeFromUTCTime(DateTime.UtcNow);`
 
 `helper.GetLocalTimeFromUTCTime(DateTime.UtcNow, Guid.Parse("Systemuser Id"));`
 
 `helper.GetLocalTimeFromUTCTime(DateTime.UtcNow, (int)TimezoneHelper.TimezoneCode.S_04H_PACIFIC_SA_STANDARD_TIME_Santiago);`
+
+
+### Convert localtime to UTC time (by systemuser settings or specified [timezone code](https://github.com/emregulcan/xrmlibrary.2015/blob/master/XrmLibrary.EntityHelpers/BusinessManagement/TimezoneHelper.cs#L183-L319))
+
+`helper.GetUTCTimeFromLocalTime(DateTime.UtcNow);`
+
+`helper.GetUTCTimeFromLocalTime(DateTime.UtcNow, Guid.Parse("Systemuser Id"));`
+
+`helper.GetUTCTimeFromLocalTime(DateTime.UtcNow, (int)TimezoneHelper.TimezoneCode.S_04H_PACIFIC_SA_STANDARD_TIME_Santiago);`
+
+
+
+## Email Activity Methods
+Before use methods below you should init **[EmailHelper](https://github.com/emregulcan/xrmlibrary.2015/blob/master/XrmLibrary.EntityHelpers/Activity/EmailHelper.cs)** 
+
+`EmailHelperhelper helper = new EmailHelper(_organizationService);`
+
+
+### Create email activity with [XrmEmail](https://github.com/emregulcan/xrmlibrary.2015/blob/master/XrmLibrary.EntityHelpers/Activity/XrmEmail.cs) object
+
+```
+XrmEmail xrmemail = new XrmEmail()
+                    .From(XrmEmail.FromEntityType.SystemUser, Guid.Parse("Systemuser Id"))
+                    .To(XrmEmail.ToEntityType.Contact, Guid.Parse("Record Id"))
+                    .Cc(XrmEmail.ToEntityType.SystemUser, Guid.Parse("Systemuser Id"))
+                    .Cc("someone@email.com")
+                    .Bcc("other@email.com")
+                    .Subject("Your email subject")
+                    .Body("Your email body, you can also use Html markup")
+                    .Direction(DirectionCode.Outgoing);
+
+helper.Create(xrmemail);
+```
+
+
+### Retrieve tracking token with subject
+`helper.GetTrackingToken("Your email subject");`
+
+
+### Send email
+`helper.Send(Guid.Parse("Email activity Id"), "tracking token");`
+
+
+### Send email with template
+```
+Entity emailEntity = new Entity("email");
+emailEntity["....."] = "....";
+
+EntityReference regarding = new EntityReference("Regarding logical name", Guid.Parse("Record Id"));
+```
+
+`helper.Send(emailEntity, Guid.Parse("Template Id"), regarding);`
+
+or
+
+`helper.Send(emailEntity, "Template title", regarding);`
+
+
+### Add attachment 
+This functionality has different namespace, before use methods below you should init **[ActivityAttachmentHelper](https://github.com/emregulcan/xrmlibrary.2015/blob/master/XrmLibrary.EntityHelpers/Activity/ActivityAttachmentHelper.cs)** 
+
+`ActivityAttachmentHelper helper = new ActivityAttachmentHelper(_organizationService);`
+
+
+You can easly add (upload) attachment to email activity from _**file path**_, _**byte array content**_, _**Base64 content**_, _**stream**_ or [AttachmentData](https://github.com/emregulcan/xrmlibrary.2015/blob/master/XrmLibrary.EntityHelpers/Utils/AttachmentData.cs) also add existing attachment.
+To create [AttachmentData](https://github.com/emregulcan/xrmlibrary.2015/blob/master/XrmLibrary.EntityHelpers/Utils/AttachmentData.cs) use [AttachmentHelper](https://github.com/emregulcan/xrmlibrary.2015/blob/master/XrmLibrary.EntityHelpers/Utils/AttachmentHelper.cs) static methods
+
+
+
+## Annotation (_Notes_)
+Before use methods below you should init **[AnnotationHelper](https://github.com/emregulcan/xrmlibrary.2015/tree/master/XrmLibrary.EntityHelpers/Annotation)** 
+
+`AnnotationHelper helper = new AnnotationHelper(_organizationService);`
+
+
+### Create
+```
+EntityReference regarding = new EntityReference("Regarding logical name", Guid.Parse("Record Id"));
+helper.Create(regarding, "Note subject", "Note body");
+```
+
+
+### Create with attachment
+```
+EntityReference regarding = new EntityReference("Regarding logical name", Guid.Parse("Record Id"));
+AttachmentData attachment = AttachmentHelper.CreateFromPath("Your file path", "Fille name if you want re-name");
+helper.Create(regarding, "Note subject", "Note body", attachment);
+```
+
+
+### Add attachment to existing annotation (note)
+```
+AttachmentData attachment = AttachmentHelper.CreateFromPath("Your file path", "Fille name if you want re-name");
+helper.AddAttachment(Guid.Parse("Annotation Id"), attachment);
+```
+
+
+### Retrieve all annotation records by parent record
+`helper.GetAllByParent(Guid.Parse("Parent Record Id"));`
+
+
+
+
+
+
+
